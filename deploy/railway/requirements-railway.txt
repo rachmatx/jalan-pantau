@@ -1,0 +1,38 @@
+# JalanPantau — dependensi khusus deploy Railway (x86_64, CPU)
+# ==========================================================================
+# Basisnya requirements.txt repo, dengan DUA penyesuaian server:
+#
+# 1) opencv-python -> opencv-python-headless.
+#    Server tidak punya layar/GUI; varian headless membuang ketergantungan
+#    libGL dan identik untuk semua pemakaian di kode (VideoCapture, imread,
+#    imwrite, CLAHE, dsb.). Tidak ada cv2.imshow di aplikasi.
+#
+# 2) torch dipasang TERPISAH di Dockerfile dari index CPU PyTorch
+#    (download.pytorch.org/whl/cpu) SEBELUM berkas ini. Di x86_64, torch
+#    dari PyPI menarik dependensi CUDA beberapa GB — tidak ada GPU di
+#    Railway, jadi itu murni membengkakkan image dan waktu build.
+#
+# Kenapa tetap versi PENUH (bukan ONNX-only)?
+# Jalur GAMBAR aplikasi memang dirancang memakai best.pt + TTA lewat
+# ultralytics (lihat config/inferensi.yaml: jalur gambar sengaja tidak
+# dialihkan ke ONNX karena TTA dibuang untuk backend non-PyTorch, dan
+# scene classifier scene_cls.pt juga model .pt). Jalur LIVE di mesin CPU
+# otomatis memakai best.onnx (mode_backend: auto), jadi onnxruntime tetap
+# dicantumkan eksplisit seperti di requirements.txt repo.
+# --------------------------------------------------------------------------
+ultralytics>=8.2        # deteksi foto via best.pt (YOLO) + scene classifier
+scipy>=1.11             # WAJIB eksplisit: ultralytics >= 8.4 tidak lagi
+lap>=0.5.12             # menarik keduanya sbg dependensi inti, padahal
+                        # tracker live (ByteTrack) membutuhkannya untuk
+                        # assignment track (ada di requirements.lock.txt
+                        # repo). Tanpa ini mode live error saat stream
+                        # mulai — terverifikasi pada uji deploy 31 Okt 2026
+                        # (foto tetap jalan; peringatan 'lap not found').
+opencv-python-headless>=4.9
+flask>=3.0
+flask-limiter>=3.5
+numpy>=1.26
+Pillow>=10.0
+fpdf2>=2.7
+pyyaml>=6.0
+onnxruntime>=1.17       # inferensi best.onnx (live) via CPUExecutionProvider

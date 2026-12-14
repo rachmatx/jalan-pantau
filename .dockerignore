@@ -1,0 +1,28 @@
+# Konteks build Docker (Railway + Oracle): hanya yang dibutuhkan runtime.
+# CATATAN: app/weights SENGAJA tidak diabaikan — deploy upload lokal boleh
+# menyertakan bobot; deploy GitHub mengambilnya via WEIGHTS_BASE_URL.
+.git
+.github
+.pytest_cache
+__pycache__
+**/__pycache__
+.venv
+venv
+.env
+.env.local
+tests
+notebooks
+docs
+artifacts
+reports
+scripts
+screenshot aplikasi
+test_foto
+spark-output
+*.md
+!app/weights-README.md
+web/instance/*.db
+web/instance/*.log
+web/instance/*.err
+web/instance/hasil/*
+web/instance/tmp/*

@@ -1309,6 +1309,13 @@ def _preload_model_di_background():
 
 if __name__ == "__main__":
     _debug = os.environ.get("JP_DEBUG", "0") in ("1", "true", "True", "yes")
-    if not _debug:
+    # JP_PRELOAD=0 untuk hosting RAM kecil (Railway trial): model dimuat
+    # malas saat deteksi pertama, bukan tiga model sekaligus saat start.
+    _preload = os.environ.get("JP_PRELOAD", "1") not in ("0", "false", "no")
+    if not _debug and _preload:
         _preload_model_di_background()
-    app.run(host="127.0.0.1", port=5000, debug=_debug)
+    # Default tetap localhost (PC + Cloudflare Tunnel). Hosting container
+    # (Railway) menyet JP_HOST=0.0.0.0 dan PORT dari platform.
+    _host = os.environ.get("JP_HOST", "127.0.0.1")
+    _port = int(os.environ.get("PORT", "5000"))
+    app.run(host=_host, port=_port, debug=_debug)
